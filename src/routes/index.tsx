@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -19,7 +19,6 @@ import {
 import hero from "@/assets/hero.jpg.asset.json";
 import heroVideo from "@/assets/coast-loop.mp4.asset.json";
 import { destinations, flightDeals } from "@/lib/mock-data";
-import { formatPrice } from "@/lib/format";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -70,10 +69,14 @@ function SearchCard() {
   const [active, setActive] = useState<(typeof tabs)[number]["id"]>("flights");
   const tab = tabs.find((t) => t.id === active) ?? tabs[0];
   const labels = fieldLabels[tab.id];
+  const navigate = useNavigate();
   return (
     <form
       id="search"
-      onSubmit={(e) => e.preventDefault()}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (active === "flights") void navigate({ to: "/flights" });
+      }}
       className="glass-panel w-full max-w-sm rounded-3xl p-6 shadow-2xl"
     >
       <h2 className="font-display text-2xl font-bold">Where to next?</h2>
@@ -139,26 +142,36 @@ function SearchCard() {
 }
 
 function Index() {
+  // Clicking a destination card swaps the hero background to that destination.
+  const [activeName, setActiveName] = useState<string | null>(null);
+  const active = destinations.find((d) => d.name === activeName);
+  const bg = "absolute inset-0 -z-20 size-full object-cover animate-in fade-in duration-700";
   return (
     <main>
       {/* Hero */}
       <section className="relative isolate overflow-hidden">
-        <video
-          src={heroVideo.url}
-          poster={hero.url}
-          autoPlay
-          muted
-          loop
-          playsInline
-          aria-label="Tropical coastline at sunset"
-          className="absolute inset-0 -z-20 size-full object-cover"
-        />
+        {active && !active.video ? (
+          <img key={active.name} src={active.image} alt={active.name} className={bg} />
+        ) : (
+          <video
+            key={active?.name ?? "default"}
+            src={active?.video ?? heroVideo.url}
+            poster={active?.image ?? hero.url}
+            autoPlay
+            muted
+            loop
+            playsInline
+            aria-label={active?.name ?? "Tropical coastline at sunset"}
+            className={bg}
+          />
+        )}
         <div className="absolute inset-0 -z-10 bg-linear-to-b from-background/70 via-background/25 to-background" />
         <div className="mx-auto max-w-7xl px-5 pt-32 pb-10 lg:px-8 lg:pt-40">
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_auto]">
             <div>
               <p className="flex items-center gap-3 text-xs font-semibold tracking-[0.2em] text-primary">
-                <span className="h-px w-10 bg-primary" /> THE WORLD IS WAITING
+                <span className="h-px w-10 bg-primary" />{" "}
+                {active ? `NOW SHOWING · ${active.name}, ${active.country}`.toUpperCase() : "THE WORLD IS WAITING"}
               </p>
               <h1 className="mt-5 font-display text-5xl leading-[1.05] font-medium sm:text-6xl lg:text-7xl">
                 Adventures
@@ -191,29 +204,34 @@ function Index() {
               <h2 className="font-display text-xl font-bold">Popular Destinations</h2>
               <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
                 {destinations.map((d) => (
-                  <article key={d.name} className="group relative aspect-3/4 overflow-hidden rounded-2xl">
+                  <button
+                    key={d.name}
+                    type="button"
+                    aria-pressed={active?.name === d.name}
+                    onClick={() => setActiveName((prev) => (prev === d.name ? null : d.name))}
+                    className={`group relative aspect-3/4 overflow-hidden rounded-2xl text-start outline-hidden ring-primary transition-shadow focus-visible:ring-2 ${
+                      active?.name === d.name ? "ring-2" : ""
+                    }`}
+                  >
                     <img
                       src={d.image}
-                      alt={d.name}
+                      alt=""
                       loading="lazy"
                       className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-110"
                     />
-                    <div className="absolute inset-0 bg-linear-to-t from-background via-background/20 to-transparent" />
-                    <div className="absolute inset-x-0 bottom-0 p-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="truncate font-bold">{d.name}</h3>
+                    <span className="absolute inset-0 bg-linear-to-t from-background via-background/20 to-transparent" />
+                    <span className="absolute inset-x-0 bottom-0 block p-3">
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="truncate font-bold">{d.name}</span>
                         <span className="flex shrink-0 items-center gap-1 text-xs">
                           <Star className="size-3 fill-primary text-primary" /> {d.rating}
                         </span>
-                      </div>
-                      <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                      </span>
+                      <span className="flex items-center gap-1 text-xs text-muted-foreground">
                         <MapPin className="size-3" /> {d.country}
-                      </p>
-                      <p className="mt-1 text-xs">
-                        From <span className="font-bold text-primary" dir="ltr">{formatPrice(d.price)}</span>
-                      </p>
-                    </div>
-                  </article>
+                      </span>
+                    </span>
+                  </button>
                 ))}
               </div>
             </div>
@@ -243,7 +261,7 @@ function Index() {
       {/* Flight deals */}
       <section id="deals" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-20 lg:px-8">
         <p className="text-sm font-medium text-primary">THIS WEEK'S DEALS</p>
-        <h2 className="mt-2 font-display text-3xl font-bold sm:text-4xl">Best flight prices from Algeria</h2>
+        <h2 className="mt-2 font-display text-3xl font-bold sm:text-4xl">Popular flights from Algeria</h2>
         <div className="mt-8 space-y-4">
           {flightDeals.map((f) => (
             <article
@@ -270,11 +288,14 @@ function Index() {
                   </div>
                 </div>
               </div>
-              <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
-                <p className="font-display text-2xl font-bold text-primary" dir="ltr">{formatPrice(f.price)}</p>
-                <button className="rounded-full bg-foreground px-6 py-2 text-sm font-bold text-background transition-colors hover:bg-primary">
-                  Select
-                </button>
+              <div className="flex items-center justify-between gap-4 sm:justify-end">
+                <Link
+                  to="/flights"
+                  search={{ from: f.fromCode, to: f.toCode }}
+                  className="rounded-full bg-foreground px-6 py-2 text-sm font-bold text-background transition-colors hover:bg-primary"
+                >
+                  View prices
+                </Link>
               </div>
             </article>
           ))}
