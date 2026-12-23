@@ -156,3 +156,41 @@
     color: var(--color-foreground);
   }
 }
+
+/* Travel theme: deep teal night + mint accent */
+@theme inline {
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+  --color-glass: var(--glass);
+}
+
+:root {
+  color-scheme: dark;
+  --radius: 0.9rem;
+  --background: oklch(0.17 0.03 215);
+  --foreground: oklch(0.97 0.01 190);
+  --card: oklch(0.22 0.035 212);
+  --card-foreground: oklch(0.97 0.01 190);
+  --primary: oklch(0.83 0.13 172);
+  --primary-foreground: oklch(0.2 0.04 200);
+  --secondary: oklch(0.27 0.035 212);
+  --secondary-foreground: oklch(0.97 0.01 190);
+  --muted: oklch(0.25 0.03 212);
+  --muted-foreground: oklch(0.76 0.03 200);
+  --accent: oklch(0.3 0.045 200);
+  --accent-foreground: oklch(0.97 0.01 190);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.83 0.13 172);
+  --glass: oklch(0.2 0.035 212 / 62%);
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+@utility glass-panel {
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+}
