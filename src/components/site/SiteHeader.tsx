@@ -2,12 +2,12 @@ import { Link } from "@tanstack/react-router";
 import { Compass } from "lucide-react";
 
 // Pages are added one by one; items without `to` are not built yet.
-const nav: { label: string; to?: "/" | "/flights" }[] = [
+const nav: { label: string; to?: "/" | "/flights" | "/ferries" | "/hotels" | "/visa" }[] = [
   { label: "Home", to: "/" },
   { label: "Flights", to: "/flights" },
-  { label: "Ferries" },
-  { label: "Hotels" },
-  { label: "Visa" },
+  { label: "Ferries", to: "/ferries" },
+  { label: "Hotels", to: "/hotels" },
+  { label: "Visa", to: "/visa" },
 ];
 
 export function SiteHeader() {

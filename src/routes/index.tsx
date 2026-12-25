@@ -44,6 +44,8 @@ const tabs = [
   { id: "visa", label: "Visa", icon: FileCheck2, from: "Algerian", to: "Türkiye, tourist", cta: "Start Visa Request" },
 ] as const;
 
+const tabRoutes = { flights: "/flights", ferries: "/ferries", hotels: "/hotels", visa: "/visa" } as const;
+
 const fieldLabels: Record<(typeof tabs)[number]["id"], [string, string]> = {
   flights: ["From", "To"],
   ferries: ["Departure port", "Arrival port"],
@@ -75,7 +77,7 @@ function SearchCard() {
       id="search"
       onSubmit={(e) => {
         e.preventDefault();
-        if (active === "flights") void navigate({ to: "/flights" });
+        void navigate({ to: tabRoutes[active] });
       }}
       className="glass-panel w-full max-w-sm rounded-3xl p-6 shadow-2xl"
     >
